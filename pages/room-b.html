@@ -1,0 +1,174 @@
+<!-- WEBCLASS VIDEO PAGE, BLOCK B. Goes below the GHL video. -->
+<div class="wc wc-b">
+  <div class="wc-stage wc-stage-b"><div class="wc-wrap">
+      <div class="wc-cta-zone" aria-live="polite">
+        <button type="button" class="wc-cta" id="wc-cta" hidden aria-haspopup="dialog">
+          <strong>Discovery Process Access
+            <i class="wc-arrow" aria-hidden="true">&rarr;</i>
+          </strong>
+          <!-- EDIT: the subtitle under the button -->
+          <span class="wc-sub">Secure your spot now</span>
+        </button>
+      </div>
+  </div></div>
+  <footer class="wc-foot">
+    <div class="wc-wrap">
+      <p>© <span data-wc-year>2026</span> Wellness Rising Collective LLC | All rights reserved | <a href="https://kaylastine.com/legal" target="_blank" rel="noopener">Legal</a></p>
+      <p>This site is not a part of the Facebook website or Facebook, Inc. Additionally, this site is not endorsed by Facebook in any way. FACEBOOK is a trademark of FACEBOOK, Inc.</p>
+    </div>
+  </footer>
+</div>
+
+<div class="wc-modal" id="wc-modal" role="dialog" aria-modal="true" aria-label="Discovery Process Access" aria-hidden="true">
+  <div class="wc-modal-card">
+    <button type="button" class="wc-modal-close" id="wc-modal-close" aria-label="Close">&times;</button>
+    <div id="wc-form-slot"></div>
+  </div>
+</div>
+
+<script>
+window.dlTeam=window.dlTeam||(function(){
+  var DATA='https://kaylastine5-coder.github.io/team-funnel/teammates.json', slug='';
+  var host=location.hostname.replace(/^www\./,'').toLowerCase(), home=(host==='kaylastine.com'||host==='');
+  try{ slug=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9-]/g,''); }catch(e){}
+  // on kaylastine.com the teammate code is remembered on this device; on a teammate's own domain the domain decides
+  if(home){ try{ if(slug) localStorage.setItem('dl-slug',slug); else slug=localStorage.getItem('dl-slug')||''; }catch(e){} }
+  var info={slug:slug,name:'',first:'',photo:'',bio:'',domain:''};
+  var ready=new Promise(function(res){
+    var done=false; function fin(){ if(!done){done=true;res(info);} }
+    setTimeout(fin,2500);
+    if((!slug&&home)||!window.fetch){ fin(); return; }
+    fetch(DATA+'?v='+Math.floor(Date.now()/120000)).then(function(r){return r.json()}).then(function(all){
+      var m=all&&all[slug];
+      if(!m&&!home){ for(var k in all){ if(String(all[k].domain||'').replace(/^www\./,'').toLowerCase()===host){ m=all[k]; info.slug=k; break; } } }
+      if(m){ for(var k2 in m) info[k2]=m[k2]; } fin();
+    }).catch(fin);
+  });
+  // query string for the next page / a form: keep ad tracking, add ?t= and the hidden teammate fields
+  function qs(extra){
+    var p; try{ p=new URLSearchParams(location.search); }catch(e){ return location.search; }
+    if(info.slug) p.set('t',info.slug);
+    if(extra){ if(info.slug) p.set('dl_teammate_slug',info.slug); if(info.name) p.set('dl_teammate',info.name); }
+    var s=p.toString(); return s?'?'+s:'';
+  }
+  // the webclass room: same domain on a teammate's site (/webclass), kaylastine.com/webclass-dl-room otherwise
+  var room=home?'https://kaylastine.com/webclass-dl-room':location.origin+'/webclass';
+  return {info:info,ready:ready,qs:qs,home:home,room:room};
+})();
+
+(function(){
+  var root=document.querySelector('.wc-b'); if(!root) return;
+  var cta=root.querySelector('#wc-cta');
+  var modal=document.getElementById('wc-modal');
+  var slot=document.getElementById('wc-form-slot');
+  var closeBtn=document.getElementById('wc-modal-close');
+
+  /* EDIT: seconds into the video when the button appears. 1320 = 22 minutes. */
+  var DELAY_SECONDS = 1320;
+
+  /* the free Discovery Process form */
+  var FORM_ID = '8ancr7jVyRCjVCNQiafh';
+
+  /* where she goes after the form is sent. Blank = whatever the form itself is set to do. */
+  var NEXT_PAGE = 'https://kaylastine.com/dp-dl';
+
+  /* remove GHL's leftover spacing below the footer */
+  function flat(start){ for(var el=start;el&&el!==document.body;el=el.parentElement){ el.style.setProperty('padding-top','0','important'); el.style.setProperty('padding-bottom','0','important'); } }
+  flat(root.parentElement);
+  /* the GHL video element: remove the spacing GHL puts around it (its own section, row and column) */
+  [].forEach.call(document.querySelectorAll('[class*="cvideo-"]'),function(v){ flat(v); });
+  /* on a short screen, stretch the footer to the bottom so no page background shows under it */
+  var foot=root.querySelector('.wc-foot');
+  function fill(){ if(!foot) return; foot.style.minHeight=''; var gap=window.innerHeight-root.getBoundingClientRect().bottom-window.scrollY; if(gap>0) foot.style.minHeight=(foot.offsetHeight+gap)+'px'; }
+  window.addEventListener('load',fill); window.addEventListener('resize',fill); setTimeout(fill,300); setTimeout(fill,1500);
+  var y=root.querySelector('[data-wc-year]'); if(y) y.textContent=new Date().getFullYear();
+
+  /* ---------- the button appears after the delay ---------- */
+  /* once the button has appeared, remember it on this phone or computer so it shows right away next visit */
+  var KEY='wc-dl-dp-button-unlocked';
+  function show(){
+    if(!cta || !cta.hidden) return;
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    cta.hidden=false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ cta.classList.add('is-on'); }); });
+  }
+  /* The video is GHL's native Video element. Every second, check every <video> on the page
+     (so it works whichever one GHL uses) and show the button once any of them reaches the delay.
+     If no <video> tag ever appears (an iframe player), fall back to a timer from page load. */
+  var remembered=false; try{ remembered=localStorage.getItem(KEY)==='1'; }catch(e){}
+  if(remembered) show();
+  var seen=false, started=Date.now();
+  var poll=setInterval(function(){
+    var vids=document.getElementsByTagName('video');
+    if(vids.length) seen=true;
+    for(var i=0;i<vids.length;i++){
+      var t=vids[i].currentTime||0;
+      if(t>=DELAY_SECONDS){ show(); clearInterval(poll); return; }
+    }
+    if(!seen && Date.now()-started >= DELAY_SECONDS*1000){ show(); clearInterval(poll); }
+  },1000);
+  if(remembered) clearInterval(poll);
+
+  /* ---------- the popup form ---------- */
+  if(!cta || !modal || modal.getAttribute('data-ready')) return;
+  modal.setAttribute('data-ready','1');
+  document.body.appendChild(modal);          /* so it covers the whole page */
+
+  /* carry ad tracking (utm, fbclid) from the page link into the form */
+  var qs=new URLSearchParams(window.location.search);
+  var prefill=new URLSearchParams(window.location.search);
+  if(dlTeam.info.slug){ prefill.set('t',dlTeam.info.slug); prefill.set('dl_teammate_slug',dlTeam.info.slug); }
+  dlTeam.ready.then(function(t){ if(t.name) prefill.set('dl_teammate',t.name); });
+  [['email','email'],['first_name','first_name'],['name','full_name'],['phone','phone']].forEach(function(p){
+    var val=qs.get(p[0])||qs.get(p[0].charAt(0).toUpperCase()+p[0].slice(1));
+    if(val) prefill.set(p[1],val);
+  });
+
+  var lastFocus=null, loaded=false;
+  function loadForm(){
+    if(loaded) return; loaded=true;
+    var f=document.createElement('iframe');
+    var q=prefill.toString();
+    f.src='https://api.leadconnectorhq.com/widget/form/'+FORM_ID+(q?'?'+q:'');
+    f.id='inline-'+FORM_ID;
+    f.title='Discovery Process';
+    f.setAttribute('data-layout',"{'id':'INLINE'}");
+    f.setAttribute('data-trigger-type','alwaysShow');
+    f.setAttribute('data-activation-type','alwaysActivated');
+    f.setAttribute('data-deactivation-type','neverDeactivate');
+    f.setAttribute('data-form-name','Discovery Process');
+    f.setAttribute('data-height','493');
+    f.setAttribute('data-layout-iframe-id','inline-'+FORM_ID);
+    f.setAttribute('data-form-id',FORM_ID);
+    f.setAttribute('data-cookie-consent','true');
+    f.setAttribute('data-cookie-consent-provider','auto');
+    slot.appendChild(f);
+    /* the form sends this message only after it has been saved */
+    var sent=false;
+    window.addEventListener('message',function(e){
+      if(!NEXT_PAGE||sent||e.source!==f.contentWindow||e.origin!=='https://api.leadconnectorhq.com') return;
+      var d=e.data;
+      if(Array.isArray(d)&&d[0]==='set-sticky-contacts'&&String(d[1]).indexOf('embedded_iframe_')===0){
+        sent=true; setTimeout(function(){location.href=NEXT_PAGE+dlTeam.qs(false)},900);
+      }
+    });
+    var sc=document.createElement('script'); sc.src='https://link.msgsndr.com/js/form_embed.js'; document.body.appendChild(sc);
+  }
+  function openModal(){
+    lastFocus=document.activeElement;
+    loadForm();
+    modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false');
+    document.body.classList.add('wc-lock');
+    closeBtn.focus();
+  }
+  function closeModal(){
+    modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true');
+    document.body.classList.remove('wc-lock');
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  cta.addEventListener('click',openModal);
+  closeBtn.addEventListener('click',closeModal);
+  modal.addEventListener('click',function(e){ if(e.target===modal) closeModal(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && modal.classList.contains('is-open')) closeModal(); });
+})();
+</script>
