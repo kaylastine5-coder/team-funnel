@@ -364,7 +364,7 @@ window.dlTeam=window.dlTeam||(function(){
   try{ slug=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9-]/g,''); }catch(e){}
   // on kaylastine.com the teammate code is remembered on this device; on a teammate's own domain the domain decides
   if(home){ try{ if(slug) localStorage.setItem('dl-slug',slug); else slug=localStorage.getItem('dl-slug')||''; }catch(e){} }
-  var info={slug:slug,name:'',first:'',photo:'',bio:'',domain:''};
+  var info={slug:slug,name:'',first:'',photo:'',bio:'',domain:'',pixel:''};
   var ready=new Promise(function(res){
     var done=false; function fin(){ if(!done){done=true;res(info);} }
     setTimeout(fin,2500);
@@ -384,7 +384,14 @@ window.dlTeam=window.dlTeam||(function(){
   }
   // the webclass room: same domain on a teammate's site (/webclass), kaylastine.com/webclass-dl-room otherwise
   var room=home?'https://kaylastine.com/webclass-dl-room':location.origin+'/webclass';
-  return {info:info,ready:ready,qs:qs,home:home,room:room};
+  // the teammate's own Meta pixel (from her setup form), only on her own domain: PageView + this page's event
+  function track(ev){ ready.then(function(t){
+    var id=String(t.pixel||'').replace(/[^0-9]/g,''); if(home||!id) return;
+    if(!window.fbq){ !function(f,b,e,v,n,t2,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t2=b.createElement(e);t2.async=!0;t2.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t2,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); }
+    if(!window.dlPixelInit){ window.dlPixelInit=1; fbq('init',id); fbq('track','PageView'); }
+    if(ev) fbq('track',ev);
+  }); }
+  return {info:info,ready:ready,qs:qs,home:home,room:room,track:track};
 })();
 
 (function(){
@@ -404,6 +411,7 @@ window.dlTeam=window.dlTeam||(function(){
   });
 })();
 
+dlTeam.track('ViewContent');
 (function(){
   var NEXT=dlTeam.room;
   var pop=document.getElementById('wc-pop'), root=document.getElementById('wc');
