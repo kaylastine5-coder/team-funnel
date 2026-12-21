@@ -399,9 +399,10 @@ window.dlTeam=window.dlTeam||(function(){
     }).catch(fin);
   });
   // query string for the next page / a form: keep ad tracking, add ?t= and the hidden teammate fields
-  function qs(extra){
+  // local=true: the next page is on this same teammate domain, where the domain already says who she is, so no ?t=
+  function qs(extra,local){
     var p; try{ p=new URLSearchParams(location.search); }catch(e){ return location.search; }
-    if(info.slug) p.set('t',info.slug);
+    if(info.slug&&!(local&&!home)) p.set('t',info.slug); else p.delete('t');
     if(extra){ if(info.slug) p.set('dl_teammate_slug',info.slug); if(info.name) p.set('dl_teammate',info.name); }
     var s=p.toString(); return s?'?'+s:'';
   }
@@ -461,7 +462,7 @@ dlTeam.track('ViewContent');
     var d=e.data;
     if(Array.isArray(d)&&d[0]==='set-sticky-contacts'&&String(d[1]).indexOf('embedded_iframe_')===0){
       sent=true; pop.classList.add('sent');
-      setTimeout(function(){location.href=NEXT+dlTeam.qs(false)},900);
+      setTimeout(function(){location.href=NEXT+dlTeam.qs(false,true)},900);
     }
   });
   var y=root.querySelector('[data-wc-year]'); if(y) y.textContent=new Date().getFullYear();
