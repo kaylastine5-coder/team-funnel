@@ -90,7 +90,16 @@ dlTeam.track('Lead');
   [].forEach.call(document.querySelectorAll('[class*="cvideo-"]'),function(v){ flat(v); });
   /* on a short screen, stretch the footer to the bottom so no page background shows under it */
   var foot=root.querySelector('.wc-foot');
-  function fill(){ if(!foot) return; foot.style.minHeight=''; var gap=window.innerHeight-root.getBoundingClientRect().bottom-window.scrollY; if(gap>0) foot.style.minHeight=(foot.offsetHeight+gap)+'px'; }
+  function fill(){ if(!foot) return; foot.style.minHeight='';
+    var sa=document.querySelector('.wc-stage-a'); if(sa) sa.style.paddingTop='';
+    var ctaOn=cta&&!cta.hidden;
+    if(sa && window.innerWidth<=820 && !ctaOn){
+      var vids=document.querySelectorAll('video'), vb=0; [].forEach.call(vids,function(v){ var b=v.getBoundingClientRect().bottom+window.scrollY; if(b>vb) vb=b; });
+      var top=sa.getBoundingClientRect().top+window.scrollY, grp=vb-top, ft=foot.querySelector('.wc-wrap').offsetHeight+36;
+      var pad=Math.round((window.innerHeight-ft-grp)/2);
+      if(vb>0 && pad>30) sa.style.paddingTop=pad+'px';
+    }
+    var gap=window.innerHeight-root.getBoundingClientRect().bottom-window.scrollY; if(gap>0) foot.style.minHeight=(foot.offsetHeight+gap)+'px'; }
   window.addEventListener('load',fill); window.addEventListener('resize',fill); setTimeout(fill,300); setTimeout(fill,1500);
   var y=root.querySelector('[data-wc-year]'); if(y) y.textContent=new Date().getFullYear();
 
@@ -100,7 +109,7 @@ dlTeam.track('Lead');
   function show(){
     if(!cta || !cta.hidden) return;
     try{ localStorage.setItem(KEY,'1'); }catch(e){}
-    cta.hidden=false;
+    cta.hidden=false; setTimeout(fill,50);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ cta.classList.add('is-on'); }); });
   }
   /* The video is GHL's native Video element. Every second, check every <video> on the page
