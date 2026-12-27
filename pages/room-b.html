@@ -91,12 +91,15 @@ dlTeam.track('Lead');
   /* on a short screen, stretch the footer to the bottom so no page background shows under it */
   var foot=root.querySelector('.wc-foot');
   function fill(){ if(!foot) return; foot.style.minHeight='';
-    var sa=document.querySelector('.wc-stage-a'); if(sa) sa.style.paddingTop='';
+    var sa=document.querySelector('.wc-stage-a'), tp=document.querySelector('.wc-top'); if(sa) sa.style.paddingTop=''; if(tp) tp.style.paddingTop='';
     if(sa && window.innerWidth<=820){
       var vids=document.querySelectorAll('video,[class*=cvideo-]'), vb=0; [].forEach.call(vids,function(v){ var b=v.getBoundingClientRect().bottom+window.scrollY; if(b>vb) vb=b; });
       var top=sa.getBoundingClientRect().top+window.scrollY, grp=vb-top, ft=foot.querySelector('.wc-wrap').offsetHeight+36;
       var pad=Math.round((window.innerHeight-ft-grp)/2);
-      if(vb>0 && pad>30) sa.style.paddingTop=pad+'px';
+      if(vb>0 && pad>30){
+        if(tp){ var lift=Math.round(pad*.25); tp.style.paddingTop=(parseFloat(getComputedStyle(tp).paddingTop)+lift)+'px'; sa.style.paddingTop=(pad-lift*2)+'px'; }  /* Kayla 12/27: label a bit lower, headline a bit higher */
+        else sa.style.paddingTop=pad+'px';
+      }
     }
     var gap=window.innerHeight-root.getBoundingClientRect().bottom-window.scrollY; if(gap>0) foot.style.minHeight=(foot.offsetHeight+gap)+'px'; }
   window.addEventListener('load',fill); window.addEventListener('resize',fill); setTimeout(fill,300); setTimeout(fill,1500);
