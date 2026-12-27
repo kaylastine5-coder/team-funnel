@@ -94,7 +94,7 @@ dlTeam.track('Lead');
     var sa=document.querySelector('.wc-stage-a'); if(sa) sa.style.paddingTop='';
     var ctaOn=cta&&!cta.hidden;
     if(sa && window.innerWidth<=820 && !ctaOn){
-      var vids=document.querySelectorAll('video'), vb=0; [].forEach.call(vids,function(v){ var b=v.getBoundingClientRect().bottom+window.scrollY; if(b>vb) vb=b; });
+      var vids=document.querySelectorAll('video,[class*=cvideo-]'), vb=0; [].forEach.call(vids,function(v){ var b=v.getBoundingClientRect().bottom+window.scrollY; if(b>vb) vb=b; });
       var top=sa.getBoundingClientRect().top+window.scrollY, grp=vb-top, ft=foot.querySelector('.wc-wrap').offsetHeight+36;
       var pad=Math.round((window.innerHeight-ft-grp)/2);
       if(vb>0 && pad>30) sa.style.paddingTop=pad+'px';
