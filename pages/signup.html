@@ -407,9 +407,18 @@ window.dlTeam=window.dlTeam||(function(){
   function qs(extra,local){
     var p; try{ p=new URLSearchParams(location.search); }catch(e){ return location.search; }
     if(info.slug&&!(local&&!home)) p.set('t',info.slug); else p.delete('t');
-    if(extra){ if(info.slug) p.set('dl_teammate_slug',info.slug); if(info.name) p.set('dl_teammate',info.name); }
+    if(extra){ if(info.slug) p.set('dl_teammate_slug',info.slug); if(info.name) p.set('dl_teammate',info.name); setLinks(p); }
     var s=p.toString(); return s?'?'+s:'';
   }
+  // the lead's links to this teammate's pages (her own domain, else kaylastine.com?t=), saved on the lead by the forms'
+  // hidden fields so the lead emails can link to her site (Kayla 2026-12-28)
+  function links(){
+    var d=String(info.domain||'').replace(/^https?:\/\//,'').replace(/\/+$/,'').toLowerCase();
+    if(d) return {room:'https://'+d+'/webclass', dp:'https://'+d+'/dpsignup'};
+    if(info.slug) return {room:'https://kaylastine.com/webclass-dl-room?t='+info.slug, dp:'https://kaylastine.com/dpsignup?t='+info.slug};
+    return null;
+  }
+  function setLinks(p){ var L=links(); if(L){ p.set('dl_teammate_room_link',L.room); p.set('dl_teammate_dp_signup_link',L.dp); } }
   // the webclass room: same domain on a teammate's site (/webclass), kaylastine.com/webclass-dl-room otherwise
   var room=home?'https://kaylastine.com/webclass-dl-room':location.origin+'/webclass';
   // the teammate's own Meta pixel (from her setup form), only on her own domain: PageView + this page's event
@@ -419,7 +428,7 @@ window.dlTeam=window.dlTeam||(function(){
     if(!window.dlPixelInit){ window.dlPixelInit=1; fbq('init',id); fbq('track','PageView'); }
     if(ev) fbq('track',ev);
   }); }
-  return {info:info,ready:ready,qs:qs,home:home,room:room,track:track};
+  return {info:info,ready:ready,qs:qs,home:home,room:room,track:track,setLinks:setLinks};
 })();
 
 (function(){
