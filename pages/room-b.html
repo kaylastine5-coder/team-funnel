@@ -57,11 +57,12 @@ window.dlTeam=window.dlTeam||(function(){
   // hidden fields so the lead emails can link to her site (Kayla 2026-12-28)
   function links(){
     var d=String(info.domain||'').replace(/^https?:\/\//,'').replace(/\/+$/,'').toLowerCase();
-    if(d) return {room:'https://'+d+'/webclass', dp:'https://'+d+'/dpsignup'};
-    if(info.slug) return {room:'https://kaylastine.com/webclass-dl-room?t='+info.slug, dp:'https://kaylastine.com/dpsignup?t='+info.slug};
-    return null;
+    if(d) return {room:'https://'+d+'/webclass', dp:'https://'+d+'/dpsignup', page:'https://'+d+'/discoveryprocess'};
+    if(info.slug) return {room:'https://kaylastine.com/webclass-dl-room?t='+info.slug, dp:'https://kaylastine.com/dpsignup?t='+info.slug, page:'https://kaylastine.com/discoveryprocess-dl?t='+info.slug};
+    // no teammate known on this device: the shared pages (the Mac job puts her teammate's links back if she has one)
+    return {room:'https://kaylastine.com/webclass-dl-room', dp:'https://kaylastine.com/dpsignup', page:'https://kaylastine.com/discoveryprocess-dl'};
   }
-  function setLinks(p){ var L=links(); if(L){ p.set('dl_teammate_room_link',L.room); p.set('dl_teammate_dp_signup_link',L.dp); } }
+  function setLinks(p){ var L=links(); p.set('dl_teammate_room_link',L.room); p.set('dl_teammate_dp_signup_link',L.dp); p.set('dl_teammate_dp_link',L.page); }
   // the webclass room: same domain on a teammate's site (/webclass), kaylastine.com/webclass-dl-room otherwise
   var room=home?'https://kaylastine.com/webclass-dl-room':location.origin+'/webclass';
   // the teammate's own Meta pixel (from her setup form), only on her own domain: PageView + this page's event
